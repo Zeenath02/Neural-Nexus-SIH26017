@@ -1,100 +1,106 @@
 # Neural Nexus — SIH26017
 
-**Predictive Analytics System for Early Detection of Land Acquisition Delays**  
-Smart India Hackathon 2026 · Problem Statement **SIH26017**  
-Team: **Neural Nexus** · Team ID: **5035**
+**Predictive Analytics System for Early Detection of Land Acquisition Delays**
+
+A Smart India Hackathon project concept focused on identifying potential land-acquisition bottlenecks early enough for teams to investigate and respond.
+
+> **Prototype status:** this repository now contains a reproducible ML demonstration pipeline that runs on explicitly synthetic data. It is not connected to government systems, does not contain official land records, and is not validated for operational decisions.
 
 ## Problem context
 
-Land acquisition activities can involve multiple administrative and operational stages. Delays may arise from dependencies, pending actions, documentation gaps and other process constraints. Identifying projects that may be at risk early can help stakeholders prioritize review and intervention.
+Land acquisition workflows can involve title verification, ownership disputes, compensation, surveys, environmental clearances and resettlement. Delays across these stages can affect project timelines. The proposed system aims to organize relevant indicators and estimate delay risk to support human review.
 
-Neural Nexus is the team's proposed decision-support system for analysing project and milestone data and identifying potential delay risk.
+## Implemented in this repository
 
-> **Current repository status:** This repository currently contains the project README and Git ignore configuration only. The modelling pipeline, dataset, API and dashboard described below are proposed implementation components, not completed or validated deliverables. No predictive performance metrics are claimed.
+- Reproducible synthetic tabular dataset generator.
+- Scikit-learn preprocessing and Random Forest baseline pipeline.
+- Stratified train/test split and classification metrics (precision, recall, F1, ROC-AUC, confusion matrix).
+- Saved model artifact and JSON evaluation report.
+- Pytest check for the synthetic data generator.
+- GitHub Actions workflow for basic Python checks and demo training.
 
-## Proposed objectives
+All generated rows and resulting metrics are synthetic. They demonstrate workflow mechanics only; they are not evidence of predictive performance on real land-acquisition cases.
 
-- Organize acquisition-project and milestone data into an auditable analytical dataset.
-- Identify patterns associated with delayed milestones.
-- Estimate delay risk using a supervised machine-learning approach when suitable labelled data is available.
-- Explain model outputs with interpretable feature contributions.
-- Present risk indicators and supporting information through a decision-support dashboard.
+## Proposed system direction
 
-## Proposed technical architecture
+1. **Data ingestion:** authorized project-stage records and documented data sources.
+2. **Data validation:** schema checks, missing-value handling, duplicate detection and audit trails.
+3. **Feature engineering:** stage duration, pending documentation, dispute indicators, compensation status and clearance milestones.
+4. **Risk modelling:** compare interpretable baselines with tree-based models using leakage-safe temporal or group-aware validation where appropriate.
+5. **Explainability:** provide case-level contributing factors for review, not automated legal or administrative decisions.
+6. **Dashboard/API:** expose reviewed risk summaries, stage status and follow-up actions after the model and data pipeline are validated.
 
-| Layer | Planned technologies | Responsibility |
-|---|---|---|
-| Data preparation | Python, Pandas, NumPy | Validation, cleaning, feature engineering |
-| Baseline modelling | scikit-learn | Baseline classifier and evaluation |
-| Candidate models | Random Forest, XGBoost | Compare predictive approaches |
-| Explainability | SHAP | Explain feature contributions |
-| API | FastAPI | Serve validated predictions |
-| Data storage | PostgreSQL | Store structured project and milestone data |
-| Dashboard | Streamlit | Display risk indicators and explanations |
-| Packaging | Docker | Reproducible deployment environment |
+The architecture above is a proposal, not a claim that these components are already implemented.
 
-Technology choices may change after data availability, evaluation and deployment constraints are assessed.
-
-## Proposed workflow
-
-1. **Data acquisition:** Identify permitted, reliable data sources and document provenance.
-2. **Data validation:** Inspect missing values, duplicates, inconsistent dates, class imbalance and leakage risks.
-3. **Exploratory analysis:** Examine milestone durations, delay patterns and relationships between candidate predictors and outcomes.
-4. **Feature engineering:** Build features using only information available at the prediction point.
-5. **Baseline:** Establish a simple baseline before testing more complex models.
-6. **Model comparison:** Evaluate suitable candidates using a leakage-aware validation strategy.
-7. **Explainability:** Examine global and individual predictions; communicate limitations.
-8. **Decision support:** Expose risk estimates with the factors and data quality indicators needed for human review.
-
-## Evaluation plan
-
-The evaluation protocol will be finalized only after the target label, dataset and prediction horizon are defined.
-
-Candidate measures include:
-- Precision, recall and F1-score
-- ROC-AUC and PR-AUC where appropriate
-- Confusion matrix and threshold analysis
-- Calibration of predicted probabilities
-- Temporal or group-based validation where project records have time or project-level dependencies
-
-Accuracy alone will not be treated as sufficient, especially if delayed cases are uncommon. Any reported result will include the dataset split, baseline, evaluation method and relevant limitations.
-
-## Repository structure (planned)
+## Repository structure
 
 ```text
-Neural-Nexus-SIH26017/
+.
 ├── data/
-│   ├── raw/                 # Excluded from Git when restricted or sensitive
-│   └── processed/
-├── notebooks/               # EDA and experiments
+│   └── README.md
+├── models/                    # generated locally; not committed
+├── reports/                   # generated locally; not committed
 ├── src/
-│   ├── data/                # Validation and preprocessing
-│   ├── features/            # Feature engineering
-│   ├── models/              # Training and evaluation
-│   └── explainability/      # Model interpretation
-├── api/                     # FastAPI application
-├── dashboard/               # Streamlit interface
+│   ├── generate_demo_data.py
+│   └── train_baseline.py
 ├── tests/
-├── docs/
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   └── test_demo_data.py
+├── .github/workflows/
+│   └── python-ci.yml
+└── requirements.txt
 ```
 
-This is a proposed structure; directories and implementation files will be added as the project is developed.
+## Run the demonstration
 
-## Data, privacy and governance
+Python 3.11 is recommended.
 
-- Use only authorized data and record its source, collection date and permitted use.
-- Do not commit personal, confidential or government-restricted records.
-- Keep credentials and environment-specific configuration out of version control.
-- Treat model output as a prioritization aid for human review, not an automated administrative decision.
-- Document missing-data handling, bias risks, model limitations and changes in the dataset.
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
 
-## Getting involved
+pip install -r requirements.txt
+pip install pytest
+python src/generate_demo_data.py
+python src/train_baseline.py
+pytest -q
+```
 
-The project is in its documentation/planning stage. Contributions should be tied to reproducible code, documented data assumptions or tests. Please open an issue before proposing major architectural changes.
+The scripts create `data/synthetic_land_acquisition.csv`, `models/baseline_random_forest.joblib` and `reports/baseline_metrics.json` locally. These generated artifacts are excluded from version control.
 
-## License
+## Data dictionary (synthetic demo)
 
-No license is currently specified. All rights remain with the repository owner unless a license is added.
+| Feature | Meaning |
+|---|---|
+| `parcel_area_acres` | Illustrative parcel area |
+| `ownership_disputes` | Simulated count of ownership disputes |
+| `title_issue` | Simulated title issue indicator |
+| `compensation_pending` | Simulated pending compensation indicator |
+| `stakeholder_count` | Illustrative stakeholder count |
+| `environmental_clearance_obtained` | Simulated clearance indicator |
+| `survey_completion_ratio` | Simulated survey completion fraction |
+| `resettlement_required` | Simulated resettlement indicator |
+| `delay_risk_label` | Synthetic binary target (0/1) |
+
+## Evaluation principles before real-world use
+
+- Obtain documented authorization and provenance for every real dataset.
+- Define the delay label and prediction horizon with domain stakeholders.
+- Prevent target leakage and use time-aware or project-group-aware validation.
+- Report class balance, precision, recall, F1, ROC-AUC, calibration and error analysis.
+- Assess subgroup performance, missingness, drift and operational consequences.
+- Keep a human decision-maker in the loop; a risk score is not a legal finding.
+
+## Team and attribution
+
+**Team:** Neural Nexus  
+**SIH problem statement:** SIH26017  
+**Category:** Software
+
+This repository describes a team project. Individual responsibilities and contributions should be documented by the team rather than inferred from repository ownership.
+
+## Limitations
+
+The synthetic generator encodes an illustrative rule to create a learnable example. High scores on this data would not establish real-world generalization. No official dataset, production API, dashboard, SHAP explanation layer or deployment environment is included at this stage.
